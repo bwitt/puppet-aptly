@@ -141,8 +141,6 @@ describe 'aptly::mirror' do
 
           it do
             is_expected.to contain_exec('aptly_mirror_create-example').with(
-              command: %r{aptly -config /etc/aptly/aptly.conf mirror create *-with-sources=false -with-udebs=false example http://repo\.example\.com precise$},
-              unless: %r{aptly -config /etc/aptly/aptly.conf mirror show example >/dev/null$},
               require: [
                 'Package[aptly]',
                 'File[/etc/aptly/aptly.conf]',

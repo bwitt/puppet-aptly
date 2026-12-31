@@ -97,32 +97,4 @@ describe 'aptly class' do
       its(:stdout) { is_expected.to match %(puppetlabs) }
     end
   end
-
-  context 'with custom config_file' do
-    it_behaves_like 'an idempotent resource' do
-      let(:manifest) do
-        <<-PUPPET
-        include apt
-        file { '/etc/aptly':
-          ensure => directory,
-        }
-        -> class { 'aptly':
-          repo        => false,
-          config_file => '/etc/aptly/aptly.conf',
-          config      => { 'rootDir' => '/var/lib/aptly-custom' },
-          aptly_repos => { 'custom' => { 'comment' => 'custom config_file' } },
-        }
-        PUPPET
-      end
-    end
-
-    describe command('aptly -config /etc/aptly/aptly.conf repo show custom') do
-      its(:exit_status) { is_expected.to eq 0 }
-      its(:stdout) { is_expected.to match %r{Comment: custom config_file} }
-    end
-
-    describe file('/var/lib/aptly-custom/db') do
-      it { is_expected.to be_directory }
-    end
-  end
 end

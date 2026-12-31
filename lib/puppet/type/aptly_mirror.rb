@@ -10,7 +10,7 @@ Puppet::ResourceApi.register_type(
     This resource type provides Puppet with the capabilities to manage Aptly
     mirror by calling the `aptly` CLI.
   EOS
-  features: ['supports_noop'],
+  features: ['canonicalize', 'supports_noop'], # rubocop:disable Style/WordArray -- puppet-strings can't parse %w[]
   attributes: {
     name: {
       desc: 'Mirror name',
@@ -24,7 +24,7 @@ Puppet::ResourceApi.register_type(
     },
     url: {
       desc: 'Archive URL',
-      type: 'Stdlib::HTTPUrl',
+      type: 'Pattern[/(?i:\Ahttps?:\/\/.*\z)/]',
     },
     distribution: {
       desc: 'Distribution name',
@@ -40,7 +40,7 @@ Puppet::ResourceApi.register_type(
     },
     config: {
       desc: 'Configuration file location',
-      type: 'Optional[Stdlib::Absolutepath]',
+      type: 'Optional[Pattern[/\A\//]]',
       behaviour: :parameter,
     },
     dep_follow_all_variants: {
@@ -76,7 +76,7 @@ Puppet::ResourceApi.register_type(
       type: 'Optional[Boolean]',
     },
     force_components: {
-      desc: 'Skip check that requested architectures are listed in Release file',
+      desc: 'Skip check that requested components are listed in Release file',
       type: 'Optional[Boolean]',
     },
     ignore_signatures: {
@@ -112,7 +112,7 @@ Puppet::ResourceApi.register_type(
     },
     aptly_environment: {
       desc: 'Environment variables to set when executing aptly binary',
-      type: 'Hash[String[1], ScalarData]',
+      type: 'Optional[Hash[String[1], ScalarData]]',
       behaviour: :parameter,
     },
   },

@@ -288,6 +288,34 @@ describe Puppet::Provider::AptlyMirror::AptlyMirror do
       end
     end
 
+    context 'when url changes' do
+      let(:name) { 'bookworm-main' }
+      let(:wanted) { { name: name, ensure: 'present', url: 'http://ftp.debian.org/debian/' } }
+
+      before { allow(context).to receive(:notice).with(%r{\AEditing mirror '#{name}' with changes: }) }
+
+      it 'edits the archive url' do
+        allow(cli_helper).to receive(:mirror_edit).with(name, { archive_url: 'http://ftp.debian.org/debian/' }).and_return(true)
+
+        provider.update(context, name, wanted)
+        expect(cli_helper).to have_received(:mirror_edit).once
+      end
+    end
+
+    context 'when non-editable properties are not managed' do
+      let(:name) { 'bookworm-main' }
+      let(:wanted) { { name: name, ensure: 'present', url: 'http://deb.debian.org/debian/', distribution: 'bookworm', with_sources: false } }
+
+      before { allow(context).to receive(:notice).with(%r{\AEditing mirror '#{name}' with changes: }) }
+
+      it 'edits the resource instead of re-creating it' do
+        allow(cli_helper).to receive(:mirror_edit).with(name, { with_sources: false }).and_return(true)
+
+        provider.update(context, name, wanted)
+        expect(cli_helper).to have_received(:mirror_edit).once
+      end
+    end
+
     context 'when needs to be re-created' do
       let(:name) { 'bookworm-main' }
       let(:wanted) do
@@ -341,6 +369,23 @@ describe Puppet::Provider::AptlyMirror::AptlyMirror do
           provider.update(context, name, wanted, noop: true)
         end
       end
+    end
+  end
+
+  describe '#canonicalize' do
+    it 'normalizes url, architectures and component' do
+      expect(
+        provider.canonicalize(context, [{ name: 'foo', url: 'http://deb.debian.org/debian', architectures: 'amd64', component: 'main' }]),
+      ).to eq [{ name: 'foo', url: 'http://deb.debian.org/debian/', architectures: ['amd64'], component: ['main'] }]
+    end
+
+    it 'keeps canonical values as is' do
+      resource = { name: 'foo', url: 'http://deb.debian.org/debian/', architectures: %w[amd64 arm64], component: %w[main contrib] }
+      expect(provider.canonicalize(context, [resource.dup])).to eq [resource]
+    end
+
+    it 'does not add unmanaged attributes' do
+      expect(provider.canonicalize(context, [{ name: 'foo', ensure: 'absent' }])).to eq [{ name: 'foo', ensure: 'absent' }]
     end
   end
 

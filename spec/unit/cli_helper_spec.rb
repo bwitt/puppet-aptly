@@ -206,11 +206,11 @@ describe PuppetX::Aptly::CliHelper do
         aptly.sh mirror edit -architectures=amd64,arm64 -dep-follow-all-variants
         -dep-follow-recommends -dep-follow-source -dep-follow-suggests
         -archive-url=http://deb.debian.org/debian/
-        -filter=foo -filter-with-deps -ignore-signatures
+        -filter=foo -filter-with-deps=true -ignore-signatures
         -keyring=/home/aptly/example_keyring1.gpg
         -keyring=/home/aptly/example_keyring2.gpg
-        -with-appstream
-        -with-installer -with-sources -with-udebs
+        -with-appstream=true
+        -with-installer=true -with-sources=true -with-udebs=true
         bookworm-main
       ]
     end
@@ -218,6 +218,34 @@ describe PuppetX::Aptly::CliHelper do
     specify do
       cli_helper.mirror_edit(*args)
       expect(Open3).to have_received(:capture3).with(*cmd).once
+    end
+
+    context 'when disabling options' do
+      let(:args) do
+        [
+          'bookworm-main',
+          {
+            filter: '',
+            filter_with_deps: false,
+            with_appstream: false,
+            with_installer: false,
+            with_sources: false,
+            with_udebs: false,
+          }.merge(non_aptly_options),
+        ]
+      end
+      let(:cmd) do
+        [aptly_environment] + %w[
+          aptly.sh mirror edit -filter= -filter-with-deps=false
+          -with-appstream=false -with-installer=false -with-sources=false -with-udebs=false
+          bookworm-main
+        ]
+      end
+
+      specify do
+        cli_helper.mirror_edit(*args)
+        expect(Open3).to have_received(:capture3).with(*cmd).once
+      end
     end
   end
 

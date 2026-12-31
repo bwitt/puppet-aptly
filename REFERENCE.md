@@ -530,11 +530,12 @@ Skip check that requested architectures are listed in Release file
 
 Data type: `Optional[Boolean]`
 
-Skip check that requested architectures are listed in Release file
+Skip check that requested components are listed in Release file
 
 ##### `url`
 
-Data type: `Stdlib::HTTPUrl`
+Data type: `Pattern[/(?i:\Ahttps?:\/\/.*\z)/]`
+_*this data type contains a regex that may not be accurately reflected in generated documentation_
 
 Archive URL
 
@@ -585,13 +586,14 @@ Path to aptly binary
 
 ##### <a name="-aptly_mirror--aptly_environment"></a>`aptly_environment`
 
-Data type: `Hash[String[1], ScalarData]`
+Data type: `Optional[Hash[String[1], ScalarData]]`
 
 Environment variables to set when executing aptly binary
 
 ##### <a name="-aptly_mirror--config"></a>`config`
 
-Data type: `Optional[Stdlib::Absolutepath]`
+Data type: `Optional[Pattern[/\A\//]]`
+_*this data type contains a regex that may not be accurately reflected in generated documentation_
 
 Configuration file location
 

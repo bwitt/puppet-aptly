@@ -97,7 +97,7 @@ class Puppet::Provider::AptlyMirror::AptlyMirror
     raise Puppet::Error, "Mirror #{name} not found during update!" if current.nil?
 
     # Check for changes that requires mirror re-creation
-    if recreate_props.any? { |prop| current[prop] != should[prop] }
+    if recreate_props.any? { |prop| !should[prop].nil? && current[prop] != should[prop] }
       context.notice("Recreating mirror '#{name}' due to non-editable changes")
       delete(context, name, noop: noop)
       # raise StandardError, should
@@ -108,7 +108,19 @@ class Puppet::Provider::AptlyMirror::AptlyMirror
       return if changes.empty?
 
       context.notice("Editing mirror '#{name}' with changes: #{changes}")
-      PuppetX::Aptly::CliHelper.mirror_edit(name, changes) unless noop
+      options = changes.dup
+      options[:archive_url] = options.delete(:url) if options.key?(:url)
+      PuppetX::Aptly::CliHelper.mirror_edit(name, options) unless noop
+    end
+  end
+
+  def canonicalize(_context, resources)
+    resources.each do |r|
+      # aptly always stores the archive root with a trailing slash
+      r[:url] = "#{r[:url]}/" if r[:url].is_a?(String) && !r[:url].end_with?('/')
+      %i[architectures component].each do |k|
+        r[k] = [r[k]] if r[k].is_a?(String)
+      end
     end
   end
 

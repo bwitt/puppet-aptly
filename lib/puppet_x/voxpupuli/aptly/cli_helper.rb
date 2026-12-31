@@ -75,13 +75,14 @@ module PuppetX
         cmd += parse_common_options(options)
         cmd << "-archive-url=#{options[:archive_url]}" if options[:archive_url]
         cmd << "-filter=#{options[:filter]}" if options[:filter]
-        cmd << '-filter-with-deps' if options[:filter_with_deps]
+        cmd << "-filter-with-deps=#{options[:filter_with_deps]}" unless options[:filter_with_deps].nil?
         cmd << '-ignore-signatures' if options[:ignore_signatures]
         cmd += Array(options[:keyring]).map { |x| "-keyring=#{x}" }
-        cmd << '-with-appstream' if options[:with_appstream]
-        cmd << '-with-installer' if options[:with_installer]
-        cmd << '-with-sources' if options[:with_sources]
-        cmd << '-with-udebs' if options[:with_udebs]
+        # Pass booleans explicitly, so they can be disabled too
+        cmd << "-with-appstream=#{options[:with_appstream]}" unless options[:with_appstream].nil?
+        cmd << "-with-installer=#{options[:with_installer]}" unless options[:with_installer].nil?
+        cmd << "-with-sources=#{options[:with_sources]}" unless options[:with_sources].nil?
+        cmd << "-with-udebs=#{options[:with_udebs]}" unless options[:with_udebs].nil?
         cmd << name
 
         execute(cmd)

@@ -15,7 +15,7 @@ describe 'aptly::api' do
             .without_content(%r{^\s*author })
             .with_content(%r{^User=root$})
             .with_content(%r{^Group=root$})
-            .with_content(%r{^ExecStart=/usr/bin/aptly api serve -listen=:8080$})
+            .with_content(%r{^ExecStart=/usr/bin/aptly api serve -listen=:8080 -config=/etc/aptly\.conf$})
             .that_notifies('Service[aptly-api.service]')
         end
 
@@ -58,7 +58,15 @@ describe 'aptly::api' do
         context 'custom' do
           let(:params) { { listen: '127.0.0.1:9090' } }
 
-          it { is_expected.to contain_file('/etc/systemd/system/aptly-api.service').with_content(%r{^ExecStart=/usr/bin/aptly api serve -listen=127.0.0.1:9090$}) }
+          it { is_expected.to contain_file('/etc/systemd/system/aptly-api.service').with_content(%r{^ExecStart=/usr/bin/aptly api serve -listen=127\.0\.0\.1:9090 -config=/etc/aptly\.conf$}) }
+        end
+      end
+
+      describe 'config_file' do
+        context 'custom' do
+          let(:params) { { config_file: '/etc/aptly/aptly.conf' } }
+
+          it { is_expected.to contain_file('/etc/systemd/system/aptly-api.service').with_content(%r{^ExecStart=/usr/bin/aptly api serve -listen=:8080 -config=/etc/aptly/aptly\.conf$}) }
         end
       end
 
@@ -70,7 +78,7 @@ describe 'aptly::api' do
         context 'true' do
           let(:params) { { enable_cli_and_http: true } }
 
-          it { is_expected.to contain_file('/etc/systemd/system/aptly-api.service').with_content(%r{ -no-lock}) }
+          it { is_expected.to contain_file('/etc/systemd/system/aptly-api.service').with_content(%r{^ExecStart=/usr/bin/aptly api serve -listen=:8080 -no-lock -config=/etc/aptly\.conf$}) }
         end
       end
     end

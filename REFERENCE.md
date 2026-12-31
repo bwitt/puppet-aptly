@@ -167,6 +167,7 @@ The following parameters are available in the `aptly::api` class:
 * [`listen`](#-aptly--api--listen)
 * [`log`](#-aptly--api--log)
 * [`enable_cli_and_http`](#-aptly--api--enable_cli_and_http)
+* [`config_file`](#-aptly--api--config_file)
 
 ##### <a name="-aptly--api--ensure"></a>`ensure`
 
@@ -215,6 +216,14 @@ Data type: `Boolean`
 Enable concurrent use of command line (CLI) and HTTP APIs with the same Aptly root.
 
 Default value: `false`
+
+##### <a name="-aptly--api--config_file"></a>`config_file`
+
+Data type: `Stdlib::Absolutepath`
+
+Absolute path to the Aptly configuration file.
+
+Default value: `'/etc/aptly.conf'`
 
 ### <a name="aptly--serve"></a>`aptly::serve`
 

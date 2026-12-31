@@ -23,7 +23,12 @@ class aptly::api (
   }
 
   systemd::unit_file { 'aptly-api.service':
-    content => template('aptly/etc/aptly.service.systemd.erb'),
+    content => epp('aptly/etc/aptly.service.systemd.epp', {
+      description => $description,
+      user        => $user,
+      group       => $group,
+      exec_start  => $exec_start,
+    }),
     active  => $ensure == 'running',
     enable  => true,
   }

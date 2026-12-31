@@ -18,7 +18,12 @@ class aptly::serve (
   $exec_start  = "/usr/bin/aptly serve -listen=${listen} -config=${config_file}"
 
   systemd::unit_file { 'aptly-serve.service':
-    content => template('aptly/etc/aptly.service.systemd.erb'),
+    content => epp('aptly/etc/aptly.service.systemd.epp', {
+      description => $description,
+      user        => $user,
+      group       => $group,
+      exec_start  => $exec_start,
+    }),
     active  => $ensure == 'running',
     enable  => $ensure == 'running',
   }

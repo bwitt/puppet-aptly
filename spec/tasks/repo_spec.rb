@@ -21,7 +21,7 @@ describe AptlyRepoTask do
 
         result = task.task(opts)
         expect(PuppetX::Aptly::CliHelper).to have_received(method_name).once
-        expect(result).to eq({ method_name => true })
+        expect(result).to eq({ method_name => true, name: 'example-repo' })
       end
     end
 
@@ -33,7 +33,7 @@ describe AptlyRepoTask do
 
         result = task.task(opts)
         expect(PuppetX::Aptly::CliHelper).to have_received(method_name).once
-        expect(result).to eq({ method_name => true })
+        expect(result).to eq({ method_name => true, name: 'example-repo' })
       end
     end
 
@@ -64,7 +64,7 @@ describe AptlyRepoTask do
 
       result = task.task(opts)
       expect(PuppetX::Aptly::CliHelper).to have_received(method_name).once
-      expect(result).to eq({ method_name => true })
+      expect(result).to eq({ method_name => true, name: 'test' })
     end
 
     context 'from snapshot' do
@@ -75,7 +75,7 @@ describe AptlyRepoTask do
 
         result = task.task(opts)
         expect(PuppetX::Aptly::CliHelper).to have_received(method_name).once
-        expect(result).to eq({ method_name => true })
+        expect(result).to eq({ method_name => true, name: 'test' })
       end
     end
   end
@@ -88,7 +88,7 @@ describe AptlyRepoTask do
 
       result = task.task(opts)
       expect(PuppetX::Aptly::CliHelper).to have_received(method_name).once
-      expect(result).to eq({ method_name => true })
+      expect(result).to eq({ method_name => true, name: 'test' })
     end
   end
 
@@ -101,7 +101,7 @@ describe AptlyRepoTask do
 
       result = task.task(opts)
       expect(PuppetX::Aptly::CliHelper).to have_received(method_name).once
-      expect(result).to eq({ method_name => result_json })
+      expect(result).to eq({ method_name => result_json, name: 'test' })
     end
   end
 
@@ -125,7 +125,7 @@ describe AptlyRepoTask do
 
       result = task.task(opts)
       expect(PuppetX::Aptly::CliHelper).to have_received(method_name).once
-      expect(result).to eq({ method_name => true })
+      expect(result).to eq({ method_name => true, name: 'example-repo' })
     end
   end
 end

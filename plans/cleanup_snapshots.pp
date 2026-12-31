@@ -51,7 +51,7 @@ plan aptly::cleanup_snapshots(
   $result = $disposed_snapshots.map |$snapshot| {
     if $noop {
       out::verbose("Deleting snapshot ${snapshot}...")
-      Result($tt[0], { snapshot_drop => true, noop => true })
+      Result($tt[0], { snapshot_drop => true, noop => true, name => $snapshot })
     } else {
       run_task('aptly::snapshot_drop', $targets, name => $snapshot).first
     }

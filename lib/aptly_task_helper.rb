@@ -7,6 +7,8 @@ require_relative '../../ruby_task_helper/files/task_helper' unless Object.const_
 # Aptly task helper
 class AptlyTaskHelper < TaskHelper
   NAMESPACE = 'aptly'
+  # Parameters identifying the affected object, returned along with the task result
+  OBJECT_PARAMS = %i[name distribution prefix].freeze
   def category
     raise 'Override this method in your class'
   end
@@ -25,8 +27,9 @@ class AptlyTaskHelper < TaskHelper
       case task_name
       when ->(n) { @accepted_tasks.include?(n) }
         method_name = task_name.delete_prefix(@module_prefix)
+        object = opts.slice(*OBJECT_PARAMS)
         result = public_send(method_name, opts)
-        { method_name => result }
+        { method_name => result }.merge(object)
       else
         raise TaskHelper::Error.new(
           'Task with this name is not found here',

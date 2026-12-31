@@ -26,7 +26,7 @@ describe AptlySnapshotTask do
 
           result = task.task(opts)
           expect(PuppetX::Aptly::CliHelper).to have_received(method_name).once
-          expect(result).to eq({ method_name => true })
+          expect(result).to eq({ method_name => true, name: 'test' })
         end
       end
     end
@@ -40,7 +40,7 @@ describe AptlySnapshotTask do
 
       result = task.task(opts)
       expect(PuppetX::Aptly::CliHelper).to have_received(method_name).once
-      expect(result).to eq({ method_name => true })
+      expect(result).to eq({ method_name => true, name: 'test' })
     end
   end
 
@@ -53,7 +53,7 @@ describe AptlySnapshotTask do
 
       result = task.task(opts)
       expect(PuppetX::Aptly::CliHelper).to have_received(method_name).once
-      expect(result).to eq({ method_name => result_json })
+      expect(result).to eq({ method_name => result_json, name: 'test' })
     end
   end
 

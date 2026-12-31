@@ -25,6 +25,7 @@ describe 'aptly bolt tasks' do
                                architectures: current_arch,
                                keyring: keyring)
         expect(result[subject]).to be(true)
+        expect(result['name']).to eq('aptly')
       end
 
       it { expect(command('aptly mirror list -raw').stdout.split(%r{\R})).to include('aptly') }
@@ -125,6 +126,7 @@ describe 'aptly bolt tasks' do
           res_value = plan_result.first['value']
           expect(res_value['snapshot_drop']).to be(true)
           expect(res_value['noop']).to be(true)
+          expect(res_value['name']).to eq('aptly-snapshot-234')
           expect(snapshot_list).to include('aptly-snapshot-123')
           expect(snapshot_list).to include('aptly-snapshot-234')
         end
@@ -136,6 +138,7 @@ describe 'aptly bolt tasks' do
           res_value = plan_result.first['value']
           expect(res_value['snapshot_drop']).to be(true)
           expect(res_value['noop']).to be_nil
+          expect(res_value['name']).to eq('aptly-snapshot-234')
           expect(snapshot_list).to include('aptly-snapshot-123')
           expect(snapshot_list).not_to include('aptly-snapshot-234')
         end
@@ -146,6 +149,8 @@ describe 'aptly bolt tasks' do
       it 'drops published object' do
         result = bolt_task_run("aptly::#{subject}", distribution: 'squeeze', prefix: 'aptly')
         expect(result[subject]).to be(true)
+        expect(result['distribution']).to eq('squeeze')
+        expect(result['prefix']).to eq('aptly')
       end
 
       it { expect(command('aptly publish list -raw').stdout.split(%r{\R})).not_to include(%r{\aaptly\s+squeeze\z}) }

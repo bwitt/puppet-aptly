@@ -71,7 +71,12 @@ describe 'aptly::cleanup_snapshots' do
         end
         result = run_plan(plan, 'targets' => plan_targets, 'noop' => true)
         expect(result.ok?).to be(true)
-        expect(result.value.length).to eq(2)
+        expect(result.value.map(&:value)).to eq(
+          [
+            { 'snapshot_drop' => true, 'noop' => true, 'name' => 'foo-123' },
+            { 'snapshot_drop' => true, 'noop' => true, 'name' => 'baz-123' },
+          ],
+        )
       end
     end
   end

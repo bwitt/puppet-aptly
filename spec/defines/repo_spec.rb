@@ -54,6 +54,24 @@ describe 'aptly::repo' do
         end
       end
 
+      describe 'custom config_file' do
+        let(:pre_condition) do
+          <<-PUPPET
+          class { 'aptly':
+            config_file => '/etc/aptly/aptly.conf',
+          }
+          PUPPET
+        end
+
+        it do
+          is_expected.to contain_exec('aptly_repo_create-example').with(
+            command: %r{aptly -config /etc/aptly/aptly.conf repo create *example},
+            unless: %r{aptly -config /etc/aptly/aptly.conf repo show example >/dev/null},
+            require: ['Package[aptly]', 'File[/etc/aptly/aptly.conf]'],
+          )
+        end
+      end
+
       describe 'user defined architectures' do
         context 'passing valid values' do
           let(:params) { { architectures: %w[i386 amd64] } }

@@ -121,6 +121,64 @@ describe 'aptly::mirror' do
         end
       end
 
+      describe '#config_file' do
+        context 'with custom config_file' do
+          let(:pre_condition) do
+            <<-PUPPET
+            class { 'aptly':
+              config_file => '/etc/aptly/aptly.conf',
+            }
+            PUPPET
+          end
+
+          let(:params) do
+            {
+              location: 'http://repo.example.com',
+              key: 'ABC123',
+              release: 'precise',
+            }
+          end
+
+          it do
+            is_expected.to contain_exec('aptly_mirror_create-example').with(
+              command: %r{aptly -config /etc/aptly/aptly.conf mirror create *-with-sources=false -with-udebs=false example http://repo\.example\.com precise$},
+              unless: %r{aptly -config /etc/aptly/aptly.conf mirror show example >/dev/null$},
+              require: [
+                'Package[aptly]',
+                'File[/etc/aptly/aptly.conf]',
+                'Exec[aptly_mirror_gpg-example]',
+              ],
+            )
+          end
+        end
+
+        context 'with custom config_file and no key' do
+          let(:pre_condition) do
+            <<-PUPPET
+            class { 'aptly':
+              config_file => '/etc/aptly/aptly.conf',
+            }
+            PUPPET
+          end
+
+          let(:params) do
+            {
+              location: 'http://repo.example.com',
+              release: 'precise',
+            }
+          end
+
+          it do
+            is_expected.to contain_exec('aptly_mirror_create-example').with(
+              require: [
+                'Package[aptly]',
+                'File[/etc/aptly/aptly.conf]',
+              ],
+            )
+          end
+        end
+      end
+
       describe '#keyserver' do
         context 'with custom keyserver' do
           let(:params) do

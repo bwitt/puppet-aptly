@@ -383,9 +383,9 @@ Default value: `[]`
 
 Data type: `String`
 
-path to the keyring used by aptly
+Keyring to import `key` into and to verify the mirror with. Defaults to aptly's default keyring, `trustedkeys.gpg` in the GnuPG home directory of `aptly::user`.
 
-Default value: `'/etc/apt/trusted.gpg'`
+Default value: `'trustedkeys.gpg'`
 
 ##### <a name="-aptly--mirror--force_components"></a>`force_components`
 

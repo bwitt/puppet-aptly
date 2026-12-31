@@ -23,15 +23,15 @@ describe 'aptly::mirror' do
 
         it do
           is_expected.to contain_exec('aptly_mirror_gpg-example').with(
-            command: %r{ --keyserver 'keyserver.ubuntu.com' --recv-keys 'ABC123'$},
-            unless: %r{^echo 'ABC123' |},
+            command: %r{^/usr/bin/gpg --no-default-keyring --keyring trustedkeys.gpg --keyserver 'keyserver.ubuntu.com' --recv-keys 'ABC123'$},
+            unless: %r{^echo 'ABC123' | xargs -n1 /usr/bin/gpg --no-default-keyring --keyring trustedkeys.gpg --list-keys$},
             user: 'root',
           )
         end
 
         it do
           is_expected.to contain_exec('aptly_mirror_create-example').with(
-            command: %r{aptly -config /etc/aptly.conf mirror create *-with-sources=false -with-udebs=false example http://repo\.example\.com precise$},
+            command: %r{aptly -config /etc/aptly.conf mirror create -keyring='trustedkeys.gpg' *-with-sources=false -with-udebs=false example http://repo\.example\.com precise$},
             unless: %r{aptly -config /etc/aptly.conf mirror show example >/dev/null$},
             user: 'root',
             require: [
@@ -64,7 +64,7 @@ describe 'aptly::mirror' do
 
           it do
             is_expected.to contain_exec('aptly_mirror_create-example').with(
-              command: %r{aptly -config /etc/aptly.conf mirror create *-with-sources=false -with-udebs=false example http://lucid.example.com precise$},
+              command: %r{aptly -config /etc/aptly.conf mirror create -keyring='trustedkeys.gpg' *-with-sources=false -with-udebs=false example http://lucid.example.com precise$},
               unless: %r{aptly -config /etc/aptly.conf mirror show example >/dev/null$},
               user: 'root',
               require: [
@@ -108,7 +108,7 @@ describe 'aptly::mirror' do
 
           it do
             is_expected.to contain_exec('aptly_mirror_create-example').with(
-              command: %r{aptly -config /etc/aptly.conf mirror create *-with-sources=false -with-udebs=false example http://repo\.example\.com precise$},
+              command: %r{aptly -config /etc/aptly.conf mirror create -keyring='trustedkeys.gpg' *-with-sources=false -with-udebs=false example http://repo\.example\.com precise$},
               unless: %r{aptly -config /etc/aptly.conf mirror show example >/dev/null$},
               user: 'custom_user',
               require: [
@@ -138,6 +138,32 @@ describe 'aptly::mirror' do
               command: %r{ --keyserver 'keyserver.ubuntu.com' --recv-keys 'ABC123'$},
               unless: %r{^echo 'ABC123' |},
               user: 'root',
+            )
+          end
+        end
+      end
+
+      describe '#keyring' do
+        context 'with custom keyring' do
+          let(:params) do
+            {
+              location: 'http://repo.example.com',
+              key: 'ABC123',
+              keyring: '/etc/aptly/trusted.gpg',
+              release: 'precise',
+            }
+          end
+
+          it do
+            is_expected.to contain_exec('aptly_mirror_gpg-example').with(
+              command: %r{^/usr/bin/gpg --no-default-keyring --keyring /etc/aptly/trusted.gpg --keyserver },
+              unless: %r{ --keyring /etc/aptly/trusted.gpg --list-keys$},
+            )
+          end
+
+          it do
+            is_expected.to contain_exec('aptly_mirror_create-example').with(
+              command: %r{aptly -config /etc/aptly.conf mirror create -keyring='/etc/aptly/trusted.gpg' *-with-sources=false -with-udebs=false example http://repo\.example\.com precise$},
             )
           end
         end
@@ -259,7 +285,7 @@ describe 'aptly::mirror' do
 
           it do
             is_expected.to contain_exec('aptly_mirror_create-example').with_command(
-              %r{aptly -config /etc/aptly.conf mirror create *-with-sources=false -with-udebs=false example http://repo\.example\.com precise main},
+              %r{aptly -config /etc/aptly.conf mirror create -keyring='trustedkeys.gpg' *-with-sources=false -with-udebs=false example http://repo\.example\.com precise main},
             )
           end
         end
@@ -279,7 +305,7 @@ describe 'aptly::mirror' do
 
           it do
             is_expected.to contain_exec('aptly_mirror_create-example').with_command(
-              %r{aptly -config /etc/aptly.conf mirror create  -with-sources=false -with-udebs=false example http://repo.example.com precise main contrib non-free},
+              %r{aptly -config /etc/aptly.conf mirror create -keyring='trustedkeys.gpg'  -with-sources=false -with-udebs=false example http://repo.example.com precise main contrib non-free},
             )
           end
         end
@@ -301,7 +327,7 @@ describe 'aptly::mirror' do
 
           it do
             is_expected.to contain_exec('aptly_mirror_create-example').with_command(
-              %r{aptly -config /etc/aptly.conf mirror create -architectures='amd64' -with-sources=false -with-udebs=false example http://repo.example.com precise},
+              %r{aptly -config /etc/aptly.conf mirror create -keyring='trustedkeys.gpg' -architectures='amd64' -with-sources=false -with-udebs=false example http://repo.example.com precise},
             )
           end
         end
@@ -321,7 +347,7 @@ describe 'aptly::mirror' do
 
           it do
             is_expected.to contain_exec('aptly_mirror_create-example').with_command(
-              %r{/usr/bin/aptly -config /etc/aptly.conf mirror create -architectures='i386,amd64,armhf' -with-sources=false -with-udebs=false example http://repo.example.com precise},
+              %r{/usr/bin/aptly -config /etc/aptly.conf mirror create -keyring='trustedkeys.gpg' -architectures='i386,amd64,armhf' -with-sources=false -with-udebs=false example http://repo.example.com precise},
             )
           end
         end
@@ -343,7 +369,7 @@ describe 'aptly::mirror' do
 
           it do
             is_expected.to contain_exec('aptly_mirror_create-example').with_command(
-              %r{aptly -config /etc/aptly.conf mirror create  -with-sources=true -with-udebs=false example http://repo.example.com precise},
+              %r{aptly -config /etc/aptly.conf mirror create -keyring='trustedkeys.gpg'  -with-sources=true -with-udebs=false example http://repo.example.com precise},
             )
           end
         end
@@ -365,7 +391,7 @@ describe 'aptly::mirror' do
 
           it do
             is_expected.to contain_exec('aptly_mirror_create-example').with_command(
-              %r{aptly -config /etc/aptly.conf mirror create  -with-sources=false -with-udebs=true example http://repo.example.com precise},
+              %r{aptly -config /etc/aptly.conf mirror create -keyring='trustedkeys.gpg'  -with-sources=false -with-udebs=true example http://repo.example.com precise},
             )
           end
         end
@@ -387,7 +413,7 @@ describe 'aptly::mirror' do
 
           it do
             is_expected.to contain_exec('aptly_mirror_create-example').with_command(
-              %r{/usr/bin/aptly -config /etc/aptly.conf mirror create  -with-sources=false -with-udebs=false -filter-with-deps example http://repo.example.com precise},
+              %r{/usr/bin/aptly -config /etc/aptly.conf mirror create -keyring='trustedkeys.gpg'  -with-sources=false -with-udebs=false -filter-with-deps example http://repo.example.com precise},
             )
           end
         end
@@ -409,7 +435,7 @@ describe 'aptly::mirror' do
 
           it do
             is_expected.to contain_exec('aptly_mirror_create-example').with_command(
-              %r{/usr/bin/aptly -config /etc/aptly.conf mirror create  -with-sources=false -with-udebs=false -filter="this is a string" example http://repo.example.com precise},
+              %r{/usr/bin/aptly -config /etc/aptly.conf mirror create -keyring='trustedkeys.gpg'  -with-sources=false -with-udebs=false -filter="this is a string" example http://repo.example.com precise},
             )
           end
         end
@@ -431,7 +457,7 @@ describe 'aptly::mirror' do
 
           it {
             is_expected.to contain_exec('aptly_mirror_create-example').with_command(
-              %r{/usr/bin/aptly -config /etc/aptly.conf mirror create  -with-sources=false -with-udebs=false -force-components example http://repo.example.com precise},
+              %r{/usr/bin/aptly -config /etc/aptly.conf mirror create -keyring='trustedkeys.gpg'  -with-sources=false -with-udebs=false -force-components example http://repo.example.com precise},
             )
           }
         end

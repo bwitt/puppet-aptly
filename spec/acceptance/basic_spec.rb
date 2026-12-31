@@ -62,22 +62,7 @@ describe 'aptly class' do
         <<-PUPPET
         include apt
         include aptly
-        $package = $facts['os']['name'] ? {
-          'Debian' => 'debian-archive-keyring',
-          'Ubuntu' => 'ubuntu-keyring',
-        }
-        package { $package:
-          ensure => 'installed',
-        }
-        exec { 'import_keyring':
-          command => "/usr/bin/gpg --no-default-keyring --keyring /usr/share/keyrings/${facts['os']['name'].downcase}-archive-keyring.gpg --export | /usr/bin/gpg --no-default-keyring --keyring trustedkeys.gpg --import",
-          creates => '/root/.gnupg/trustedkeys.gpg',
-        }
-        ~> exec { 'puppetkey':
-          command     => '/usr/bin/wget -O - https://apt.puppet.com/keyring.gpg | gpg --no-default-keyring --keyring trustedkeys.gpg --import',
-          refreshonly => true,
-        }
-        -> aptly::mirror { 'puppetlabs':
+        aptly::mirror { 'puppetlabs':
           location => 'https://apt.puppet.com/',
           key      => 'D6811ED3ADEEB8441AF5AA8F4528B6CD9E61EF26',
           release  => 'bookworm',
@@ -95,6 +80,32 @@ describe 'aptly class' do
     # https://github.com/aptly-dev/aptly/releases/tag/v1.5.0
     describe command('aptly mirror list -json') do
       its(:stdout) { is_expected.to match %(puppetlabs) }
+    end
+  end
+
+  context 'mirror with custom keyring' do
+    it_behaves_like 'an idempotent resource' do
+      let(:manifest) do
+        <<-PUPPET
+        include apt
+        include aptly
+        aptly::mirror { 'puppetlabs-custom-keyring':
+          location => 'https://apt.puppet.com/',
+          key      => 'D6811ED3ADEEB8441AF5AA8F4528B6CD9E61EF26',
+          keyring  => '/root/aptly-keyring.gpg',
+          release  => 'bookworm',
+          repos    => ['puppet8'],
+        }
+        PUPPET
+      end
+    end
+
+    describe command('gpg --no-default-keyring --keyring /root/aptly-keyring.gpg --list-keys D6811ED3ADEEB8441AF5AA8F4528B6CD9E61EF26') do
+      its(:exit_status) { is_expected.to eq 0 }
+    end
+
+    describe command('aptly mirror show puppetlabs-custom-keyring') do
+      its(:stdout) { is_expected.to match %r{Archive Root URL: https://apt.puppet.com/} }
     end
   end
 end

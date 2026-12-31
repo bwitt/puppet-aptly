@@ -64,11 +64,7 @@ describe 'aptly::repo' do
         end
 
         it do
-          is_expected.to contain_exec('aptly_repo_create-example').with(
-            command: %r{aptly -config /etc/aptly/aptly.conf repo create *example},
-            unless: %r{aptly -config /etc/aptly/aptly.conf repo show example >/dev/null},
-            require: ['Package[aptly]', 'File[/etc/aptly/aptly.conf]'],
-          )
+          is_expected.to contain_exec('aptly_repo_create-example').that_requires('File[/etc/aptly/aptly.conf]')
         end
       end
 

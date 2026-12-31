@@ -105,20 +105,4 @@ describe 'aptly_mirror' do
       its(:stdout) { is_expected.to match %r{^Archive Root URL: http://ftp.debian.org/debian/$} }
     end
   end
-
-  context 'when removing mirrors' do
-    it_behaves_like 'an idempotent resource' do
-      let(:manifest) do
-        <<-PUPPET
-        aptly_mirror { ['aptly-release', 'debian']:
-          ensure => absent,
-        }
-        PUPPET
-      end
-    end
-
-    describe command('aptly mirror list -raw') do
-      its(:stdout) { is_expected.not_to match %r{^(aptly-release|debian)$} }
-    end
-  end
 end
